@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Roadmap — Interactive Mind Maps</title>
+<style>
+  :root{
+    --ink:#14161c; --paper:#f4f1ea; --line:#dcd7ca; --line2:#e7e3d8;
+    --blue:#2233ee; --blue-d:#16208f; --blue-soft:#eaedff;
+    --green:#1b9e5a; --green-d:#137a44; --green-soft:#e7f5ec;
+    --amber:#d9821a; --amber-d:#a8610a; --amber-soft:#fdf1e2;
+    --red:#c0392b; --red-soft:#fdecec;
+    --slate:#4a5160; --slate-soft:#edeff4;
+    --muted:#6b6f7b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  header{position:sticky;top:0;z-index:50;background:rgba(244,241,234,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1100px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:800;letter-spacing:-.02em;font-size:1.12rem;line-height:1}
+  .brand small{display:block;font-weight:500;font-size:.66rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+  nav{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+  nav a{text-decoration:none;font-size:.8rem;font-weight:600;color:var(--slate);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;transition:.18s}
+  nav a:hover{border-color:var(--blue);color:var(--blue)}
+  nav a.cur{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+  nav a.done::before{content:"✓ ";color:var(--green);font-weight:800}
+
+  .hero{max-width:1100px;margin:0 auto;padding:48px 22px 18px}
+  .hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+  .hero h1 span{color:var(--blue)}
+  .hero p{margin-top:13px;max-width:62ch;color:var(--slate);font-size:1rem}
+  .progress{margin-top:22px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .pill{font-size:.76rem;font-weight:700;padding:6px 12px;border-radius:999px}
+  .pill.on{background:var(--green-soft);color:var(--green);border:1px solid #bfe6cd}
+  .pill.off{background:#fff;color:var(--muted);border:1px dashed var(--line)}
+  .count{font-size:.82rem;color:var(--muted)}
+
+  .unit{max-width:1100px;margin:0 auto;padding:26px 22px 6px;scroll-margin-top:74px}
+  .uhead{display:flex;align-items:baseline;gap:13px;margin-bottom:6px;flex-wrap:wrap}
+  .utag{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:6px;color:#fff}
+  .uhead h2{font-size:1.42rem;letter-spacing:-.02em;font-weight:800}
+  .uhead .sub{color:var(--muted);font-size:.88rem}
+
+  .trainer{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 6px 0;margin:14px 0 4px;overflow:hidden}
+  .tnav{display:flex;gap:0;border-bottom:1px solid var(--line2);padding:0 8px}
+  .tnav button{flex:1;background:none;border:none;font:inherit;font-size:.82rem;font-weight:700;color:var(--muted);padding:13px 6px;cursor:pointer;border-bottom:3px solid transparent;transition:.16s}
+  .tnav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  .tnav button:hover{color:var(--ink)}
+  .tbody{padding:20px 20px 22px}
+
+  .flowstage{min-height:60px}
+  .qrow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin-bottom:6px}
+  .step-label{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .qbox{background:var(--accent-d);color:#fff;border-radius:12px;padding:14px 20px;font-weight:700;font-size:1.02rem;max-width:540px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+  .qbox .hint{display:block;font-weight:500;font-size:.8rem;opacity:.85;margin-top:5px}
+  .downarrow{display:block;margin:2px auto}
+  .opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 18px;font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;transition:.16s;color:var(--ink);min-width:140px;position:relative}
+  .opt:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.07)}
+  .opt small{display:block;font-weight:500;font-size:.74rem;color:var(--muted);margin-top:3px}
+  .opt .tag{position:absolute;top:-10px;right:-8px;font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:999px;color:#fff;white-space:nowrap}
+
+  .result{margin-top:18px;border-radius:14px;padding:18px 20px;border:1px solid;animation:pop .28s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .result.the,.result.singular,.result.count{background:var(--green-soft);border-color:#bfe6cd}
+  .result.aan,.result.proximity{background:var(--blue-soft);border-color:#c3c9ff}
+  .result.x,.result.uncount{background:var(--amber-soft);border-color:#f0d3a8}
+  .result .big{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+  .result p{font-size:.9rem;color:#23262e;margin:5px 0}
+  .result .exs{margin-top:9px;font-size:.88rem;line-height:1.7}
+  .result .exs b{color:var(--green-d)}
+  .result .restart{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 15px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;color:var(--slate)}
+  .result .restart:hover{border-color:var(--accent);color:var(--accent)}
+
+  .breadcrumb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;min-height:22px}
+  .crumb{font-size:.72rem;font-weight:700;color:var(--muted);background:var(--slate-soft);border-radius:999px;padding:3px 10px}
+  .crumb b{color:var(--ink)}
+
+  .refwrap{margin-top:6px}
+  .reftoggle{display:flex;align-items:center;gap:8px;background:none;border:none;font:inherit;font-size:.84rem;font-weight:700;color:var(--accent);cursor:pointer;padding:10px 2px}
+  .reftoggle .chev{transition:.2s;display:inline-block}
+  .reftoggle.open .chev{transform:rotate(90deg)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px;margin-top:6px}
+  .grid.hide{display:none}
+  .card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--accent))}
+  .card h3{font-size:.92rem;margin:0 0 8px;padding-left:3px;display:flex;align-items:center;gap:7px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--accent));flex:none}
+  .card ul{list-style:none;padding-left:3px}
+  .card li{font-size:.85rem;padding:3px 0 3px 15px;position:relative;color:#23262e}
+  .card li::before{content:"›";position:absolute;left:1px;color:var(--c,var(--accent));font-weight:800}
+  .card li i{color:var(--muted);font-style:italic}
+  .card li b{color:var(--ink)}
+  .ex{color:var(--green)!important;font-weight:700}.no{color:var(--red)!important;font-weight:700}
+  .golden{grid-column:1/-1;background:var(--accent-d);color:#fff;border-radius:13px;padding:16px 18px}
+  .golden h3{color:#fff;font-size:.92rem;margin-bottom:6px}
+  .golden p{font-size:.88rem;color:rgba(255,255,255,.86);margin:3px 0}.golden b{color:#fff}
+
+  footer{max-width:1100px;margin:36px auto 60px;padding:20px 22px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+  .addnote{background:#fff;border:1px dashed var(--blue);border-radius:12px;padding:13px 15px;margin-top:12px;font-size:.84rem;color:var(--slate)}
+  code{background:var(--slate-soft);padding:1px 5px;border-radius:4px;font-size:.85em}
+  @media(max-width:560px){.hero{padding-top:30px}nav{width:100%;margin-left:0}.tnav button{font-size:.74rem}.opt{min-width:0;flex:1 1 40%}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">Grammar Roadmap<small>Interactive study hub</small></div>
+    <nav id="nav">
+      <a class="done" href="#sva">Unit 5 · SVA</a>
+      <a class="done" href="#articles">Unit 1 · Articles</a>
+      <a class="done" href="#nouns">Unit 2 · Nouns</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Tap the choice,<br><span>watch the answer build.</span></h1>
+  <p>Tiap unit punya <b>pohon keputusan interaktif</b>. Klik jawaban di tiap langkah, ikuti panahnya ke bawah, dan lihat article/verb yang benar muncul beserta alasan &amp; contoh. Buka kartu referensi di bawah tiap trainer untuk aturan lengkap.</p>
+  <div class="progress">
+    <span class="pill on">3 units mastered</span>
+    <span class="pill off">10 to go</span>
+    <span class="count" id="datestamp"></span>
+  </div>
+</section>
+
+<!-- ============ UNIT 5 : SVA ============ -->
+<section class="unit" id="sva" style="--accent:var(--green);--accent-d:var(--green-d)">
+  <div class="uhead"><span class="utag" style="background:var(--green)">Unit 5</span><h2>Subject–Verb Agreement</h2><span class="sub">Temukan subjek asli, lalu cocokkan verb.</span></div>
+  <div class="trainer" data-unit="sva">
+    <div class="tnav">
+      <button class="on" data-scn="main">Subjek &amp; verb</button>
+      <button data-scn="ornor">or / nor</button>
+    </div>
+    <div class="tbody"><div class="breadcrumb" data-crumbs></div><div class="flowstage" data-stage></div></div>
+  </div>
+  <div class="refwrap">
+    <button class="reftoggle" aria-expanded="false"><span class="chev">›</span> Lihat semua aturan SVA</button>
+    <div class="grid hide">
+      <div class="card" style="--c:var(--green)"><h3><span class="dot"></span>Frasa sisipan (jebakan #1)</h3><ul><li>Coret <i>of…/in…</i>, ambil kata sebelumnya</li><li>The <b>number</b> of students <b>is</b>…</li><li><b>the X of [jamak] → tunggal:</b> list, quality, variety, range, level, collection</li></ul></div>
+      <div class="card" style="--c:var(--green)"><h3><span class="dot"></span>The number vs A number</h3><ul><li><b>The number of</b> cars <b>is</b> → tunggal</li><li><b>A number of</b> cars <b>are</b> → jamak</li></ul></div>
+      <div class="card" style="--c:var(--green)"><h3><span class="dot"></span>And / Or-Nor</h3><ul><li>A <b>and</b> B → jamak</li><li><b>or/nor</b> → ikut kata <b>TERDEKAT</b></li></ul></div>
+      <div class="card" style="--c:var(--green)"><h3><span class="dot"></span>Selalu tunggal</h3><ul><li><b>each/every/one of</b></li><li>Uncountable: information, research</li><li><b>series, species, mathematics, news</b> (–s menipu)</li><li>Collective: government, committee, jury, team → <b>tunggal</b>; pengecualian: <b>police, staff</b> (jamak)</li></ul></div>
+      <div class="card" style="--c:var(--green)"><h3><span class="dot"></span>There / Here</h3><ul><li>Verb ikut subjek <b>setelah</b> verb</li><li>There <b>is</b> a book · Here <b>are</b> results</li></ul></div>
+      <div class="golden"><h3>⭐ Golden rule</h3><p>Subjek hampir selalu kata benda <b>pertama</b>, sebelum “of…”. Uncountable → selalu tunggal.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UNIT 1 : ARTICLES ============ -->
+<section class="unit" id="articles" style="--accent:var(--blue);--accent-d:var(--blue-d)">
+  <div class="uhead"><span class="utag" style="background:var(--blue)">Unit 1</span><h2>Articles — a / an / the / X</h2><span class="sub">Spesifik, umum, atau countable tunggal?</span></div>
+  <div class="trainer" data-unit="articles">
+    <div class="tnav"><button class="on" data-scn="main">Pilih article</button></div>
+    <div class="tbody"><div class="breadcrumb" data-crumbs></div><div class="flowstage" data-stage></div></div>
+  </div>
+  <div class="refwrap">
+    <button class="reftoggle" aria-expanded="false"><span class="chev">›</span> Lihat semua aturan Articles</button>
+    <div class="grid hide">
+      <div class="card" style="--c:var(--blue)"><h3><span class="dot"></span>Pakai “the”</h3><ul><li>Sudah disebut <i>(a cat → the cat)</i></li><li>Satu-satunya <i>(the sun, the Earth)</i></li><li><b>Must-the:</b> the internet, the media, the economy, the environment, the government</li><li>Superlatif <i>(the highest)</i> · the+adjective <i>(the poor)</i></li><li>Uncountable <b>dibatasi</b> <i>(the water in this lake)</i></li></ul></div>
+      <div class="card" style="--c:var(--blue)"><h3><span class="dot"></span>“a/an” (by SOUND)</h3><ul><li>Countable tunggal <b>wajib</b> punya article</li><li><b>a</b> + bunyi konsonan <i>(a university — “yu-”)</i></li><li><b>an</b> + bunyi vokal <i>(an hour — h diam)</i></li></ul></div>
+      <div class="card" style="--c:var(--amber)"><h3><span class="dot"></span>Tanpa article (X)</h3><ul><li>Jamak umum <i>(Cars pollute)</i></li><li>Uncountable umum <i>(Education is key)</i></li><li><b>Fungsi</b> → X <i>(go to bed, sent to prison)</i></li></ul></div>
+      <div class="card" style="--c:var(--amber)"><h3><span class="dot"></span>Nama tempat</h3><ul><li><span class="no">X</span> satu negara/kota/gunung/danau</li><li><span class="ex">the</span> negara gabungan <i>(the US, the Netherlands)</i></li><li><span class="ex">the</span> kelompok/perairan <i>(the Alps, the Nile, the Pacific)</i></li><li><span class="ex">the</span> pola “…of…”</li></ul></div>
+      <div class="card" style="--c:var(--blue)"><h3><span class="dot"></span>Spesies</h3><ul><li><span class="ex">the</span>+tunggal <i>(The tiger is endangered)</i></li><li>atau jamak+X <i>(Tigers are…)</i></li><li><span class="no">Hindari</span> <i>“A tiger is endangered”</i></li></ul></div>
+      <div class="golden"><h3>⭐ Golden rule</h3><p>Ide <b>UMUM</b> → tanpa article. Countable <b>tunggal</b> → selalu butuh a/an/the.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UNIT 2 : NOUNS ============ -->
+<section class="unit" id="nouns" style="--accent:var(--amber);--accent-d:var(--amber-d)">
+  <div class="uhead"><span class="utag" style="background:var(--amber)">Unit 2</span><h2>Nouns — Countable vs Uncountable</h2><span class="sub">Tes: bisakah bilang “two ___”?</span></div>
+  <div class="trainer" data-unit="nouns">
+    <div class="tnav"><button class="on" data-scn="main">Tipe &amp; quantifier</button></div>
+    <div class="tbody"><div class="breadcrumb" data-crumbs></div><div class="flowstage" data-stage></div></div>
+  </div>
+  <div class="refwrap">
+    <button class="reftoggle" aria-expanded="false"><span class="chev">›</span> Lihat semua aturan Nouns</button>
+    <div class="grid hide">
+      <div class="card" style="--c:var(--green)"><h3><span class="dot"></span>Countable</h3><ul><li>Punya jamak <i>(book→books)</i></li><li>Bisa a/an</li><li>Quantifier: <b>many·few·fewer·a number of</b></li></ul></div>
+      <div class="card" style="--c:var(--amber)"><h3><span class="dot"></span>Uncountable</h3><ul><li class="no">NEVER add -s</li><li>Tanpa a/an saat umum <i>(good progress)</i></li><li><b>Selalu verb tunggal</b></li><li>Quantifier: <b>much·little·less·an amount of</b></li></ul></div>
+      <div class="card" style="--c:var(--slate)"><h3><span class="dot"></span>Pasangan quantifier</h3><ul><li><b>many/much · few/little · fewer/less · number of/amount of</b></li><li>Dua-duanya: <i>a lot of, some, plenty of, enough</i></li></ul></div>
+      <div class="card" style="--c:var(--red)"><h3><span class="dot"></span>⚠ Uncountable menipu (no -s)</h3><ul><li>information·advice·knowledge·research·equipment·furniture·traffic·money·progress·pollution·accommodation·evidence·luggage·news·data</li><li class="no">informations, advices, evidences = SALAH</li></ul></div>
+      <div class="card" style="--c:var(--blue)"><h3><span class="dot"></span>Menghitung uncountable</h3><ul><li><b>a piece of</b> information/advice</li><li><b>items of</b> furniture · <b>a glass of</b> water</li></ul></div>
+      <div class="card" style="--c:var(--slate)"><h3><span class="dot"></span>Bisa dua-duanya</h3><ul><li><b>time</b>: no time (U)/three times (C)</li><li><b>experience, paper, coffee</b> → idem</li></ul></div>
+      <div class="golden"><h3>⭐ Golden rule</h3><p>Uncountable = no -s, no a/an (umum), verb tunggal, hitung “a piece of”.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>Cara menambah unit baru:</strong> duplikat satu blok <code>&lt;section class="unit"&gt;</code>, ganti id/judul/warna, tambah satu link <code>&lt;a&gt;</code> di <code>&lt;nav&gt;</code>, lalu tambahkan entri baru di objek <code>TREES</code> dalam script.
+  <div class="addnote">📌 Berikutnya: <b>Unit 3 · Prepositions</b> (khas Task 1), lalu Unit 4 · Comparing.</div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9aa0ac"/></marker>
+</defs></svg>
+
+<script>
+const ARROW = `<svg class="downarrow" width="26" height="30" viewBox="0 0 26 30"><line x1="13" y1="0" x2="13" y2="22" stroke="#9aa0ac" stroke-width="2" marker-end="url(#ar)"/></svg>`;
+
+const TREES = {
+  sva:{
+    main:{ start:"q1",
+      q1:{step:"Langkah 1", q:"Coret frasa “of… / in…”. Subjek aslinya bisa diganti apa?",
+        hint:"Cari kata benda PERTAMA sebelum “of”.",
+        opts:[
+          {t:"it (tunggal)", sub:"the number, the quality, water, research", go:"r_sing", tag:"singular", tagcol:"var(--green)"},
+          {t:"they (jamak)", sub:"students, causes, many people", go:"r_plur", tag:"plural", tagcol:"var(--blue)"} ]},
+      r_sing:{result:"singular", verb:"→ verb + s  /  is  /  has",
+        why:"Subjek tunggal (atau uncountable) → verb tunggal.",
+        exs:["The <b>number</b> of students <b>is</b> rising.","<b>Research shows</b>…","<b>Mathematics is</b> hard."]},
+      r_plur:{result:"plural", verb:"→ verb (tanpa s)  /  are  /  have",
+        why:"Subjek jamak → verb jamak.",
+        exs:["The <b>causes are</b> complex.","Many <b>students struggle</b>.","A number of experts <b>disagree</b>."]} },
+    ornor:{ start:"q1",
+      q1:{step:"or / nor", q:"Subjek digabung “or/nor”. Lihat kata PALING DEKAT dengan verb — tunggal atau jamak?",
+        hint:"Verb ikut yang terdekat, bukan yang pertama.",
+        opts:[
+          {t:"Terdekat tunggal", sub:"…nor the teacher ___", go:"r_s", tag:"→ singular", tagcol:"var(--green)"},
+          {t:"Terdekat jamak", sub:"…nor the students ___", go:"r_p", tag:"→ plural", tagcol:"var(--blue)"} ]},
+      r_s:{result:"proximity", verb:"→ verb tunggal (is / was / +s)",
+        why:"Proximity rule: yang terdekat tunggal → verb tunggal.",
+        exs:["Either the students or the <b>teacher is</b> right.","Neither the players nor the <b>coach accepts</b> it."]},
+      r_p:{result:"proximity", verb:"→ verb jamak (are / were)",
+        why:"Proximity rule: yang terdekat jamak → verb jamak.",
+        exs:["Neither the teacher nor the <b>students were</b> happy.","Either the coach or the <b>players are</b> wrong."]} }
+  },
+  articles:{
+    main:{ start:"q1",
+      q1:{step:"Langkah 1", q:"Apakah noun ini SPESIFIK / sudah jelas yang mana bagi pembaca?",
+        hint:"Sudah disebut, satu-satunya, must-the, superlatif, atau dibatasi “in/of…”.",
+        opts:[
+          {t:"YA — spesifik", sub:"the cat (yg tadi), the sun, the internet", go:"r_the", tag:"the", tagcol:"var(--blue)"},
+          {t:"TIDAK — umum", sub:"baru / konsep / mana saja", go:"q2"} ]},
+      q2:{step:"Langkah 2", q:"Noun umum ini tipenya apa?",
+        hint:"tunggal? jamak? uncountable?",
+        opts:[
+          {t:"Countable tunggal", sub:"a car, an idea", go:"q3", tag:"a/an", tagcol:"var(--blue)"},
+          {t:"Countable jamak umum", sub:"cars, students", go:"r_x", tag:"X", tagcol:"var(--amber)"},
+          {t:"Uncountable umum", sub:"water, education", go:"r_x", tag:"X", tagcol:"var(--amber)"} ]},
+      q3:{step:"Langkah 3 — bunyi!", q:"Kata berikutnya mulai dengan bunyi apa? (dengar, jangan lihat huruf)",
+        hint:"university = “yu-” (konsonan) · hour = “aur” (vokal, h diam)",
+        opts:[
+          {t:"Bunyi konsonan", sub:"book, university", go:"r_a", tag:"a", tagcol:"var(--blue)"},
+          {t:"Bunyi vokal", sub:"apple, hour, honest", go:"r_an", tag:"an", tagcol:"var(--blue)"} ]},
+      r_the:{result:"the", verb:"→ the",
+        why:"Spesifik / sudah jelas / satu-satunya.",
+        exs:["I saw a cat. <b>The</b> cat was black.","<b>The</b> internet, <b>the</b> economy, <b>the</b> Earth","<b>The</b> water in this lake is polluted."]},
+      r_a:{result:"aan", verb:"→ a",
+        why:"Countable tunggal umum + bunyi konsonan.",
+        exs:["<b>a</b> book","<b>a</b> university","<b>a</b> European country"]},
+      r_an:{result:"aan", verb:"→ an",
+        why:"Countable tunggal umum + bunyi vokal.",
+        exs:["<b>an</b> apple","<b>an</b> hour","<b>an</b> honest answer"]},
+      r_x:{result:"x", verb:"→ X  (tanpa article)",
+        why:"Hal umum: jamak atau uncountable. Juga fungsi (go to bed).",
+        exs:["<b>Education</b> is important.","<b>Cars</b> pollute the air.","He was sent to <b>prison</b>."]} }
+  },
+  nouns:{
+    main:{ start:"q1",
+      q1:{step:"Tes", q:"Bisakah Anda bilang “two ___” dengan noun ini?",
+        hint:"two books = OK · two informations = janggal",
+        opts:[
+          {t:"YA, bisa dihitung", sub:"book, idea, car, problem", go:"q2c", tag:"countable", tagcol:"var(--green)"},
+          {t:"TIDAK / janggal", sub:"information, advice, water", go:"r_unc", tag:"uncountable", tagcol:"var(--amber)"} ]},
+      q2c:{step:"Quantifier", q:"Mau pakai quantifier yang mana?",
+        hint:"Countable pakai kelompok ini.",
+        opts:[
+          {t:"banyak / jumlah", sub:"many · a number of", go:"r_cmany", tag:"countable", tagcol:"var(--green)"},
+          {t:"sedikit / lebih sedikit", sub:"few · fewer", go:"r_cfew", tag:"countable", tagcol:"var(--green)"} ]},
+      r_cmany:{result:"count", verb:"→ many / a number of + jamak",
+        why:"Countable → bisa -s, pakai many/number of.",
+        exs:["<b>many</b> books","<b>a number of</b> students <b>are</b>…","<b>fewer</b> cars"]},
+      r_cfew:{result:"count", verb:"→ few / a few / fewer + jamak",
+        why:"Countable → fewer (bukan less).",
+        exs:["<b>a few</b> ideas","<b>fewer</b> jobs","<b>few</b> people"]},
+      r_unc:{result:"uncount", verb:"→ NO -s · no a/an · verb tunggal · much / less / amount of",
+        why:"Uncountable: tak pernah jamak, tanpa article saat umum, selalu tunggal. Hitung dengan “a piece of”.",
+        exs:["<b>much</b> money · <b>less</b> traffic","an <b>amount of</b> water","two <b>pieces of</b> information","<b>Information is</b>… (tunggal)"]} }
+  }
+};
+
+function renderTrainer(trainer){
+  const unit = trainer.dataset.unit;
+  let scn = trainer.querySelector('.tnav button.on').dataset.scn;
+  const stage = trainer.querySelector('[data-stage]');
+  const crumbBar = trainer.querySelector('[data-crumbs]');
+  let trail = [];
+
+  function goto(id){ const n=TREES[unit][scn][id]; n.result?renderLeaf(n):renderQuestion(n); }
+  function renderQuestion(node){
+    let html=`<div class="qrow"><span class="step-label">${node.step||''}</span><div class="qbox">${node.q}${node.hint?`<span class="hint">💡 ${node.hint}</span>`:''}</div></div>${ARROW}<div class="opts">`;
+    node.opts.forEach(o=>{ html+=`<button class="opt" data-go="${o.go}" data-crumb="${o.t}">${o.tag?`<span class="tag" style="background:${o.tagcol}">${o.tag}</span>`:''}${o.t}${o.sub?`<small>${o.sub}</small>`:''}</button>`; });
+    html+=`</div>`; stage.innerHTML=html;
+    stage.querySelectorAll('.opt').forEach(b=>{ b.onclick=()=>{ trail.push(b.dataset.crumb); drawCrumbs(); goto(b.dataset.go); }; });
+  }
+  function renderLeaf(node){
+    stage.innerHTML=`<div class="result ${node.result}"><div class="big">${node.verb}</div><p><b>Kenapa:</b> ${node.why}</p><div class="exs">${node.exs.map(e=>`<div>• ${e}</div>`).join('')}</div><button class="restart">↺ Ulangi dari awal</button></div>`;
+    stage.querySelector('.restart').onclick=start;
+  }
+  function drawCrumbs(){ crumbBar.innerHTML=trail.map((c,i)=>`<span class="crumb">${i+1}. <b>${c}</b></span>`).join(''); }
+  function start(){ trail=[]; drawCrumbs(); goto(TREES[unit][scn].start); }
+
+  trainer.querySelectorAll('.tnav button').forEach(btn=>{ btn.onclick=()=>{ trainer.querySelectorAll('.tnav button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); scn=btn.dataset.scn; start(); }; });
+  start();
+}
+document.querySelectorAll('.trainer').forEach(renderTrainer);
+
+document.querySelectorAll('.reftoggle').forEach(btn=>{ const grid=btn.nextElementSibling; btn.onclick=()=>{ const open=!grid.classList.toggle('hide'); btn.classList.toggle('open',open); btn.setAttribute('aria-expanded',open); }; });
+
+document.getElementById('datestamp').textContent='Diperbarui '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+const links=[...document.querySelectorAll('#nav a')];
+const map=Object.fromEntries(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const spy=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('cur'));map[e.target.id]&&map[e.target.id].classList.add('cur');}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('.unit').forEach(s=>spy.observe(s));
+</script>
+</body>
+</html>
